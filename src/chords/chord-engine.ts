@@ -1,5 +1,5 @@
-import chord, { smooth, TEMPLATES } from "@audio/mir-chord";
-import chroma from "@audio/mir-chroma";
+import chordino from "@audio/mir-chordino";
+import chromagram from "@audio/mir-nnls-chroma";
 
 export interface AudioSamples {
   sampleRate: number;
@@ -16,16 +16,53 @@ export interface ChordSegment {
   confidence: number;
 }
 
-export type AnalysisProgress = (processedFrames: number, totalFrames: number) => void;
+export type AnalysisProgress = (processedBlocks: number, totalBlocks: number) => void;
 
-const FRAME_SIZE = 8192;
-const HOP_SIZE = FRAME_SIZE / 2;
-const MIN_CONFIDENCE = 0.3;
-const HANN_WINDOW = Float32Array.from(
-  { length: FRAME_SIZE },
-  (_, index) => 0.5 - 0.5 * Math.cos((2 * Math.PI * index) / (FRAME_SIZE - 1)),
-);
-const TEMPLATES_BY_LABEL = new Map(TEMPLATES.map((template) => [template.label, template.vec]));
+const CHROMA_BLOCK_SIZE = 16384;
+const CHROMA_STEP_SIZE = CHROMA_BLOCK_SIZE / 8;
+const INPUT_BLOCK_SIZE = CHROMA_STEP_SIZE * 32;
+const MIN_CHORD_DURATION = 0.75;
+
+export function simplifyChordSequence(sequence: ChordSegment[]): ChordSegment[] {
+  const simplified = sequence.map((segment) => ({ ...segment }));
+
+  while (simplified.length > 1) {
+    const shortIndex = simplified.findIndex(
+      (segment) => segment.end - segment.start < MIN_CHORD_DURATION,
+    );
+    if (shortIndex === -1) break;
+
+    const previous = simplified[shortIndex - 1];
+    const current = simplified[shortIndex];
+    const next = simplified[shortIndex + 1];
+    const mergeIntoPrevious =
+      !next ||
+      (previous !== undefined &&
+        (previous.end - previous.start > next.end - next.start ||
+          (previous.end - previous.start === next.end - next.start &&
+            previous.confidence >= next.confidence)));
+
+    if (mergeIntoPrevious && previous) {
+      const previousDuration = previous.end - previous.start;
+      const currentDuration = current.end - current.start;
+      previous.confidence =
+        (previous.confidence * previousDuration + current.confidence * currentDuration) /
+        (previousDuration + currentDuration);
+      previous.end = current.end;
+      simplified.splice(shortIndex, 1);
+    } else if (next) {
+      const nextDuration = next.end - next.start;
+      const currentDuration = current.end - current.start;
+      next.confidence =
+        (next.confidence * nextDuration + current.confidence * currentDuration) /
+        (nextDuration + currentDuration);
+      next.start = current.start;
+      simplified.splice(shortIndex, 1);
+    }
+  }
+
+  return simplified;
+}
 
 export async function analyzeAudio(
   audio: AudioSamples,
@@ -45,108 +82,50 @@ export async function analyzeAudio(
   const channels = Array.from({ length: audio.numberOfChannels }, (_, index) =>
     audio.getChannelData(index),
   );
-  const totalFrames = Math.ceil(audio.length / HOP_SIZE);
-  const frame = new Float32Array(FRAME_SIZE);
-  const chromaFrames: Float64Array[] = [];
-  const classifications: ReturnType<typeof chord>[] = [];
+  const writeChroma = chromagram({
+    fs: audio.sampleRate,
+    blockSize: CHROMA_BLOCK_SIZE,
+    stepSize: CHROMA_STEP_SIZE,
+  });
+  const totalBlocks = Math.ceil(audio.length / INPUT_BLOCK_SIZE);
 
-  for (let frameIndex = 0; frameIndex < totalFrames; frameIndex += 1) {
-    frame.fill(0);
-    const offset = frameIndex * HOP_SIZE;
-    const availableSamples = Math.min(FRAME_SIZE, audio.length - offset);
+  for (let blockIndex = 0; blockIndex < totalBlocks; blockIndex += 1) {
+    const offset = blockIndex * INPUT_BLOCK_SIZE;
+    const blockLength = Math.min(INPUT_BLOCK_SIZE, audio.length - offset);
+    const monoBlock = new Float32Array(blockLength);
 
-    for (let sample = 0; sample < availableSamples; sample += 1) {
+    for (let sample = 0; sample < blockLength; sample += 1) {
       let mixedSample = 0;
       for (const channel of channels) {
         mixedSample += channel[offset + sample];
       }
-      frame[sample] = (mixedSample / channels.length) * HANN_WINDOW[sample];
+      monoBlock[sample] = mixedSample / channels.length;
     }
 
-    const chromaFrame = chroma(frame, { fs: audio.sampleRate, method: "pcp" });
-    chromaFrames.push(chromaFrame);
-    classifications.push(chord(chromaFrame, { minConfidence: MIN_CONFIDENCE }));
-
-    if (frameIndex % 32 === 31 || frameIndex === totalFrames - 1) {
-      onProgress?.(frameIndex + 1, totalFrames);
-      if (frameIndex < totalFrames - 1) {
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      }
+    writeChroma(monoBlock);
+    onProgress?.(blockIndex + 1, totalBlocks);
+    if (blockIndex < totalBlocks - 1) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
 
-  const labels = classifications.map((result) => result.label);
-  for (let start = 0; start < labels.length; ) {
-    while (start < labels.length && labels[start] === "N") {
-      start += 1;
-    }
-    if (start === labels.length) {
-      break;
-    }
-
-    let end = start + 1;
-    while (end < labels.length && labels[end] !== "N") {
-      end += 1;
-    }
-
-    const smoothed = smooth(chromaFrames.slice(start, end), { selfProb: 0.65 });
-    smoothed.forEach((result, index) => {
-      labels[start + index] = result.label;
-    });
-    start = end;
+  const features = writeChroma();
+  if (!features) {
+    throw new Error("No se pudo extraer el cromagrama del audio.");
   }
 
-  const segments: ChordSegment[] = [];
-  let segmentStart = 0;
-  let segmentLabel = labels[0];
-  let confidenceSum = 0;
-  let segmentFrames = 0;
+  const sequence = chordino(features, { end: audio.duration })
+    .map((segment) => {
+      const start = Math.max(0, segment.time);
+      const end = Math.min(audio.duration, segment.time + segment.duration);
+      return {
+        start,
+        end,
+        label: segment.label,
+        confidence: segment.confidence,
+      };
+    })
+    .filter((segment) => segment.end > segment.start);
 
-  const appendSegment = (endFrame: number): void => {
-    const end = Math.min((endFrame * HOP_SIZE) / audio.sampleRate, audio.duration);
-    segments.push({
-      start: (segmentStart * HOP_SIZE) / audio.sampleRate,
-      end,
-      label: segmentLabel,
-      confidence: segmentFrames === 0 ? 0 : confidenceSum / segmentFrames,
-    });
-  };
-
-  for (let frameIndex = 0; frameIndex < labels.length; frameIndex += 1) {
-    const label = labels[frameIndex];
-    const template = TEMPLATES_BY_LABEL.get(label);
-    const confidence =
-      template === undefined ? 0 : cosineSimilarity(chromaFrames[frameIndex], template);
-
-    if (label !== segmentLabel) {
-      appendSegment(frameIndex);
-      segmentStart = frameIndex;
-      segmentLabel = label;
-      confidenceSum = 0;
-      segmentFrames = 0;
-    }
-
-    confidenceSum += confidence;
-    segmentFrames += 1;
-  }
-  appendSegment(labels.length);
-
-  return segments;
-}
-
-function cosineSimilarity(chromaFrame: Float64Array, template: Float64Array): number {
-  let dotProduct = 0;
-  let frameMagnitude = 0;
-  let templateMagnitude = 0;
-
-  for (let index = 0; index < chromaFrame.length; index += 1) {
-    dotProduct += chromaFrame[index] * template[index];
-    frameMagnitude += chromaFrame[index] ** 2;
-    templateMagnitude += template[index] ** 2;
-  }
-
-  if (frameMagnitude === 0 || templateMagnitude === 0) {
-    return 0;
-  }
-  return dotProduct / Math.sqrt(frameMagnitude * templateMagnitude);
+  return simplifyChordSequence(sequence);
 }

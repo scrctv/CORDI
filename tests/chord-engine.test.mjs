@@ -33,8 +33,12 @@ function synthesizeTriads() {
 test("detecta acordes mayores y menores y conserva su transición temporal", async () => {
   const sequence = await analyzeAudio(createAudioBuffer(synthesizeTriads()));
 
-  assert.ok(sequence.some((segment) => segment.label === "C" && segment.start === 0));
-  assert.ok(sequence.some((segment) => segment.label === "Am" && segment.end === 2));
+  assert.ok(
+    sequence.some((segment) => segment.label === "C" && segment.start < 0.1 && segment.end > 0.5),
+  );
+  assert.ok(
+    sequence.some((segment) => segment.label === "Am" && segment.start > 0.8 && segment.end === 2),
+  );
 });
 
 test("el silencio se representa como un segmento sin acorde", async () => {
