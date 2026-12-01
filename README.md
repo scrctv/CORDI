@@ -24,6 +24,6 @@ npm start
 
 ## Estado
 
-La aplicación permite seleccionar y reproducir archivos de audio locales en formato WAV, MP3 o M4A, según el soporte del decodificador integrado. El reconocimiento de acordes y su sincronización están pendientes. El motor de análisis se añadirá detrás de una interfaz independiente para poder evaluarlo y sustituirlo.
+La aplicación permite seleccionar y reproducir archivos de audio locales en formato WAV, MP3 o M4A, según el soporte del decodificador integrado. El prototipo calcula cromas y clasifica acordes mayores y menores, mostrando una secuencia sincronizada con la reproducción. La precisión todavía debe evaluarse con canciones de referencia; el motor está aislado para poder sustituirlo.
 
 La guía inicial está en `guia_inicial_app_reconocimiento_acordes.pdf`.

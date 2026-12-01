@@ -11,6 +11,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   display: grid;
   min-width: 320px;
@@ -23,7 +27,7 @@ body {
 }
 
 main {
-  width: min(680px, calc(100% - 48px));
+  width: min(760px, calc(100% - 48px));
   padding: 48px;
   border: 1px solid #293847;
   border-radius: 20px;
@@ -61,6 +65,12 @@ h1 {
   background: #101923;
 }
 
+.audio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .select-button {
   padding: 12px 18px;
   border: 0;
@@ -79,6 +89,32 @@ h1 {
 .select-button:focus-visible {
   outline: 3px solid #eef4fa;
   outline-offset: 3px;
+}
+
+.analyze-button {
+  padding: 12px 18px;
+  border: 1px solid #73c4dc;
+  border-radius: 8px;
+  background: transparent;
+  color: #eef4fa;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.analyze-button:hover:not(:disabled) {
+  background: #1d3443;
+}
+
+.analyze-button:focus-visible {
+  outline: 3px solid #eef4fa;
+  outline-offset: 3px;
+}
+
+.select-button:disabled,
+.analyze-button:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .file-name {
@@ -100,4 +136,94 @@ audio {
   margin: 20px 0 0;
   color: #b6c4d2;
   font-size: 14px;
+}
+
+.analysis-panel {
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid #293847;
+  border-radius: 14px;
+  background: #131e2a;
+}
+
+.current-chord {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 10px;
+  background: #101923;
+}
+
+.current-chord p {
+  margin: 0;
+  color: #73c4dc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.current-chord strong {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.current-chord span {
+  min-height: 1em;
+  color: #b6c4d2;
+  font-size: 13px;
+}
+
+h2 {
+  margin: 24px 0 12px;
+  font-size: 17px;
+}
+
+.chord-list {
+  display: grid;
+  gap: 4px;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.chord-list li {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(140px, 2fr) 48px;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: #b6c4d2;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chord-list li.active {
+  background: #20394a;
+  color: #eef4fa;
+}
+
+.chord-label {
+  color: #8ed8ac;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  main {
+    padding: 28px 22px;
+  }
+
+  .audio-panel,
+  .analysis-panel {
+    padding: 18px;
+  }
+
+  .chord-list li {
+    grid-template-columns: minmax(50px, 1fr) minmax(100px, 2fr) 34px;
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 11px;
+  }
 }

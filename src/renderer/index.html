@@ -16,12 +16,18 @@
       <p class="eyebrow">CORDI · PROTOTIPO</p>
       <h1>Reconocimiento de acordes</h1>
       <p class="description">
-        Selecciona una canción local y escúchala desde la aplicación.
+        Carga una canción local, analízala y consulta los acordes sincronizados
+        con la reproducción.
       </p>
       <section class="audio-panel" aria-label="Reproductor de audio">
-        <button class="select-button" id="select-audio" type="button">
-          Elegir archivo de audio
-        </button>
+        <div class="audio-actions">
+          <button class="select-button" id="select-audio" type="button">
+            Elegir archivo de audio
+          </button>
+          <button class="analyze-button" id="analyze-audio" type="button" disabled>
+            Analizar acordes
+          </button>
+        </div>
         <input
           id="audio-file"
           type="file"
@@ -34,6 +40,20 @@
       <p class="status" id="audio-status" role="status" aria-live="polite">
         Selecciona un archivo WAV, MP3 o M4A para empezar.
       </p>
+      <section
+        class="analysis-panel"
+        id="analysis-results"
+        aria-label="Resultados del análisis"
+        hidden
+      >
+        <div class="current-chord">
+          <p>ACORDE ACTUAL</p>
+          <strong id="current-chord">—</strong>
+          <span id="current-confidence"></span>
+        </div>
+        <h2>Secuencia detectada</h2>
+        <ol class="chord-list" id="chord-list"></ol>
+      </section>
     </main>
   </body>
 </html>
