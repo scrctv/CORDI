@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self'; script-src 'self'"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:"
     />
     <title>cordi</title>
     <link rel="stylesheet" href="./styles.css" />
@@ -16,10 +16,24 @@
       <p class="eyebrow">CORDI · PROTOTIPO</p>
       <h1>Reconocimiento de acordes</h1>
       <p class="description">
-        La base de la aplicación está lista. En el siguiente paso añadiremos la
-        carga y reproducción de audio local.
+        Selecciona una canción local y escúchala desde la aplicación.
       </p>
-      <p class="status" id="startup-status" role="status"></p>
+      <section class="audio-panel" aria-label="Reproductor de audio">
+        <button class="select-button" id="select-audio" type="button">
+          Elegir archivo de audio
+        </button>
+        <input
+          id="audio-file"
+          type="file"
+          accept="audio/wav,audio/mpeg,audio/mp4,.wav,.mp3,.m4a"
+          hidden
+        />
+        <p class="file-name" id="file-name">Ningún archivo seleccionado</p>
+        <audio id="audio-player" controls preload="metadata" hidden></audio>
+      </section>
+      <p class="status" id="audio-status" role="status" aria-live="polite">
+        Selecciona un archivo WAV, MP3 o M4A para empezar.
+      </p>
     </main>
   </body>
 </html>

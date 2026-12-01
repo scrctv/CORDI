@@ -24,6 +24,6 @@ npm start
 
 ## Estado
 
-Este es el esqueleto inicial de Electron + TypeScript. La carga y reproducción de audio, el reconocimiento de acordes y su sincronización están pendientes. El motor de análisis se añadirá detrás de una interfaz independiente para poder evaluarlo y sustituirlo.
+La aplicación permite seleccionar y reproducir archivos de audio locales en formato WAV, MP3 o M4A, según el soporte del decodificador integrado. El reconocimiento de acordes y su sincronización están pendientes. El motor de análisis se añadirá detrás de una interfaz independiente para poder evaluarlo y sustituirlo.
 
 La guía inicial está en `guia_inicial_app_reconocimiento_acordes.pdf`.

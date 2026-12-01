@@ -53,8 +53,51 @@ h1 {
   line-height: 1.65;
 }
 
+.audio-panel {
+  margin-top: 36px;
+  padding: 24px;
+  border: 1px solid #293847;
+  border-radius: 14px;
+  background: #101923;
+}
+
+.select-button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #73c4dc;
+  color: #101923;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.select-button:hover {
+  background: #92d8eb;
+}
+
+.select-button:focus-visible {
+  outline: 3px solid #eef4fa;
+  outline-offset: 3px;
+}
+
+.file-name {
+  overflow: hidden;
+  margin: 18px 0 0;
+  color: #b6c4d2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+audio {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+}
+
 .status {
-  margin: 32px 0 0;
-  color: #8ed8ac;
+  min-height: 1.5em;
+  margin: 20px 0 0;
+  color: #b6c4d2;
   font-size: 14px;
 }
