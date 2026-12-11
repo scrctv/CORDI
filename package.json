@@ -8,10 +8,12 @@
     "build": "tsc --project tsconfig.json && esbuild src/renderer/renderer.ts --bundle --platform=browser --format=iife --target=chrome120 --outfile=dist/renderer/renderer.js && node scripts/copy-assets.mjs",
     "start": "npm run build && electron .",
     "package": "npm run build && electron-builder",
-    "test": "esbuild src/chords/chord-engine.ts --bundle --platform=node --format=esm --outfile=dist/chords/chord-engine-test.mjs && node --test tests/chord-engine.test.mjs"
+    "test": "esbuild src/chords/chord-engine.ts --bundle --platform=node --format=esm --outfile=dist/chords/chord-engine-test.mjs && esbuild src/chords/chord-visuals.ts --bundle --platform=node --format=esm --outfile=dist/chords/chord-visuals-test.mjs && node --test tests/chord-engine.test.mjs"
   },
   "devDependencies": {
+    "@audio/beat-detect": "^1.1.0",
     "@audio/mir-chordino": "^1.0.0",
+    "@audio/mir-downbeat": "^1.1.5",
     "@audio/mir-nnls-chroma": "^1.0.0",
     "@types/node": "^26.6.11",
     "electron": "45.5.0",

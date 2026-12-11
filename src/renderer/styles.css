@@ -16,18 +16,18 @@
 }
 
 body {
-  display: grid;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  place-items: center;
+  padding: 24px;
   background:
     radial-gradient(ellipse at 50% 35%, rgb(38 84 120 / 30%), transparent 58%),
     #101923;
 }
 
 main {
-  width: min(760px, calc(100% - 48px));
+  width: min(1280px, 100%);
+  margin-inline: auto;
   padding: 48px;
   border: 1px solid #293847;
   border-radius: 20px;
@@ -131,6 +131,75 @@ audio {
   margin-top: 20px;
 }
 
+.playback-timeline {
+  margin-top: 18px;
+}
+
+.playback-track {
+  position: relative;
+  height: 12px;
+  border: 1px solid #293847;
+  border-radius: 999px;
+  background: #182632;
+  cursor: pointer;
+}
+
+.playback-track:focus-visible {
+  outline: 3px solid #73c4dc;
+  outline-offset: 3px;
+}
+
+.playback-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: inherit;
+  background: #416d78;
+  pointer-events: none;
+}
+
+.loop-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.loop-marker {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid #eef4fa;
+  border-radius: 50%;
+  background: #c8893c;
+  color: #101923;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.loop-marker.selected {
+  background: #8ed8ac;
+}
+
+.loop-marker:focus-visible {
+  outline: 3px solid #73c4dc;
+  outline-offset: 2px;
+}
+
+.loop-status {
+  margin: 8px 0 0;
+  color: #91a1b1;
+  font-size: 12px;
+}
+
 .status {
   min-height: 1.5em;
   margin: 20px 0 0;
@@ -146,71 +215,346 @@ audio {
   background: #131e2a;
 }
 
-.current-chord {
+.timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+}
+
+.timeline-heading .eyebrow {
+  margin: 0;
+}
+
+.timeline-heading h2 {
+  margin: 8px 0 0;
+  font-size: 24px;
+}
+
+.rhythm-summary {
+  max-width: 42ch;
+  margin: 0;
+  color: #b6c4d2;
+  font-size: 13px;
+  text-align: right;
+}
+
+.timeline-help,
+.section-note {
+  margin: 14px 0 10px;
+  color: #91a1b1;
+  font-size: 13px;
+}
+
+.timeline-window {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid #293847;
+  border-radius: 12px;
+  background: #0e1720;
+  scrollbar-color: #496174 #18232e;
+}
+
+.timeline-window:focus-visible {
+  outline: 3px solid #73c4dc;
+  outline-offset: 3px;
+}
+
+.chord-timeline {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 176px;
+  gap: 4px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  flex: 0 0 var(--segment-width, 200px);
+  min-width: 116px;
+}
+
+.timeline-edge-spacer {
+  flex-shrink: 0;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.timeline-segment {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 176px;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 12px 14px 26px;
+  border: 1px solid #293847;
+  border-radius: 9px;
+  background: #172431;
+  color: #eef4fa;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 100ms ease, background 100ms ease;
+}
+
+.timeline-segment:hover {
+  border-color: #6b95ad;
+}
+
+.timeline-segment:focus-visible {
+  outline: 3px solid #73c4dc;
+  outline-offset: -3px;
+}
+
+.timeline-segment.active {
+  border-color: #8ed8ac;
+  background: #203b3d;
+  box-shadow: inset 0 0 0 1px #8ed8ac;
+}
+
+.timeline-segment.measure-change {
+  animation: measure-change-flash 460ms ease-out;
+}
+
+@keyframes measure-change-flash {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  35% {
+    filter: brightness(1.7);
+  }
+}
+
+.timeline-section {
+  min-height: 1.2em;
+  margin-bottom: 5px;
+  color: #73c4dc;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.timeline-measure {
+  color: #9babba;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-chord {
+  z-index: 1;
+  margin-top: 10px;
+  font-size: clamp(25px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.timeline-duration {
+  z-index: 1;
+  margin-top: 5px;
+  color: #b6c4d2;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.beat-grid {
+  position: absolute;
+  inset: auto 0 4px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.beat-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-left: 1px solid rgb(179 198 215 / 35%);
+}
+
+.beat-marker strong {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  color: #8295a7;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.timeline-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #8ed8ac;
+  transition: width 80ms linear;
+}
+
+.section-note {
+  margin-top: 10px;
+}
+
+.chord-diagrams {
+  margin-top: 30px;
+}
+
+.chord-diagrams h3 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.diagram-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid #293847;
+  border-radius: 8px;
+}
+
+.diagram-options legend {
+  padding: 0 6px;
+  color: #b6c4d2;
+  font-size: 12px;
+}
+
+.diagram-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d3dee8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.diagram-options input {
+  margin: 0;
+  accent-color: #8ed8ac;
+}
+
+.chord-diagram-grid {
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+#chord-diagram-grid[data-instrument-view="guitar"] .instrument-diagram[data-instrument="piano"],
+#chord-diagram-grid[data-instrument-view="piano"] .instrument-diagram[data-instrument="guitar"] {
+  display: none;
+}
+
+#chord-diagram-grid[data-instrument-view="guitar"] .diagram-instruments,
+#chord-diagram-grid[data-instrument-view="piano"] .diagram-instruments {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#chord-diagram-grid[data-instrument-view="none"] .diagram-instruments {
+  display: none;
+}
+
+.chord-diagram-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #293847;
   border-radius: 10px;
   background: #101923;
 }
 
-.current-chord p {
-  margin: 0;
-  color: #73c4dc;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+.chord-diagram-card.active {
+  border-color: #8ed8ac;
+  box-shadow: inset 0 0 0 1px #8ed8ac;
 }
 
-.current-chord strong {
-  font-size: 64px;
-  line-height: 1;
-}
-
-.current-chord span {
-  min-height: 1em;
-  color: #b6c4d2;
-  font-size: 13px;
-}
-
-h2 {
-  margin: 24px 0 12px;
-  font-size: 17px;
-}
-
-.chord-list {
-  display: grid;
-  gap: 4px;
-  max-height: 280px;
-  margin: 0;
-  padding: 0;
-  overflow: auto;
-  list-style: none;
-}
-
-.chord-list li {
-  display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(140px, 2fr) 48px;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  color: #b6c4d2;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.chord-list li.active {
-  background: #20394a;
-  color: #eef4fa;
-}
-
-.chord-label {
+.chord-diagram-card h4 {
+  margin: 0 0 8px;
   color: #8ed8ac;
-  font-weight: 700;
+  font-size: 23px;
+}
+
+.chord-notes {
+  margin: 0 0 12px;
+  color: #b6c4d2;
+  font-size: 12px;
+}
+
+.diagram-instruments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.instrument-diagram {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid #293847;
+}
+
+.instrument-diagram h5 {
+  margin: 0 0 8px;
+  color: #b6c4d2;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.instrument-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.piano-white-key {
+  fill: #eef4fa;
+  stroke: #8a9baa;
+}
+
+.piano-white-key.highlighted {
+  fill: #8ed8ac;
+}
+
+.piano-black-key {
+  fill: #263745;
+  stroke: #101923;
+}
+
+.piano-black-key.highlighted {
+  fill: #73c4dc;
+}
+
+.guitar-string,
+.guitar-fret {
+  stroke: #7d8d9b;
+  stroke-width: 1;
+}
+
+.guitar-dot {
+  fill: #8ed8ac;
+}
+
+.guitar-muted,
+.guitar-open {
+  fill: #eef4fa;
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.guitar-position {
+  fill: #b6c4d2;
+  font-size: 9px;
 }
 
 @media (max-width: 560px) {
+  body {
+    padding: 16px;
+  }
+
   main {
     padding: 28px 22px;
   }
@@ -220,10 +564,29 @@ h2 {
     padding: 18px;
   }
 
-  .chord-list li {
-    grid-template-columns: minmax(50px, 1fr) minmax(100px, 2fr) 34px;
-    gap: 4px;
-    padding-inline: 4px;
-    font-size: 11px;
+  .timeline-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rhythm-summary {
+    text-align: left;
+  }
+
+  .chord-timeline {
+    min-height: 160px;
+  }
+
+  .timeline-item {
+    flex-basis: max(138px, var(--segment-width, 190px));
+  }
+
+  .timeline-segment {
+    min-height: 160px;
+  }
+
+  .chord-diagram-grid {
+    grid-template-columns: 1fr;
   }
 }

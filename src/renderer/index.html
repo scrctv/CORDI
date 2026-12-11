@@ -36,6 +36,21 @@
         />
         <p class="file-name" id="file-name">Ningún archivo seleccionado</p>
         <audio id="audio-player" controls preload="metadata" hidden></audio>
+        <div class="playback-timeline" id="playback-timeline" hidden>
+          <div
+            class="playback-track"
+            id="playback-track"
+            role="group"
+            aria-label="Barra de progreso y puntos de bucle"
+            tabindex="0"
+          >
+            <span class="playback-progress-fill" id="playback-progress-fill" aria-hidden="true"></span>
+            <span class="loop-markers" id="loop-markers"></span>
+          </div>
+          <p class="loop-status" id="loop-status" role="status" aria-live="polite">
+            Doble clic para marcar un punto de bucle.
+          </p>
+        </div>
       </section>
       <p class="status" id="audio-status" role="status" aria-live="polite">
         Selecciona un archivo WAV, MP3 o M4A para empezar.
@@ -46,13 +61,41 @@
         aria-label="Resultados del análisis"
         hidden
       >
-        <div class="current-chord">
-          <p>ACORDE ACTUAL</p>
-          <strong id="current-chord">—</strong>
-          <span id="current-confidence"></span>
+        <div class="timeline-heading">
+          <div>
+            <p class="eyebrow">ARMONÍA</p>
+            <h2>Secuencia de acordes</h2>
+          </div>
+          <p class="rhythm-summary" id="rhythm-summary"></p>
         </div>
-        <h2>Secuencia detectada</h2>
-        <ol class="chord-list" id="chord-list"></ol>
+        <p class="timeline-help">
+          Cada bloque representa un acorde; las líneas interiores marcan los pulsos.
+        </p>
+        <div
+          class="timeline-window"
+          id="timeline-window"
+          role="region"
+          aria-label="Línea temporal de acordes"
+          tabindex="0"
+        >
+          <ol class="chord-timeline" id="chord-timeline"></ol>
+        </div>
+        <p class="section-note" id="section-note"></p>
+        <section class="chord-diagrams" aria-labelledby="chord-diagrams-title">
+          <h3 id="chord-diagrams-title">Posiciones de acordes</h3>
+          <fieldset class="diagram-options" id="diagram-options">
+            <legend>Mostrar posiciones</legend>
+            <label><input type="radio" name="diagram-view" value="both" checked /> Ambas</label>
+            <label><input type="radio" name="diagram-view" value="guitar" /> Guitarra</label>
+            <label><input type="radio" name="diagram-view" value="piano" /> Piano</label>
+            <label><input type="radio" name="diagram-view" value="none" /> Ninguna</label>
+          </fieldset>
+          <div
+            class="chord-diagram-grid"
+            id="chord-diagram-grid"
+            data-instrument-view="both"
+          ></div>
+        </section>
       </section>
     </main>
   </body>
